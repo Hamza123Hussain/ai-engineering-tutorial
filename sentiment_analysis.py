@@ -18,11 +18,21 @@ class Analyzer:
         ]
 
     def sentiment_analysis(self,text):
-        pass    
+        response= self.llm.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        temperature=0.1,
+        messages=[
+            *self.messages,
+            {"role":"user","content":text}
+        ]
+        )   
+        return response.choices[0].message.content
 
 
 def main():
-    pass
+    analyzer=Analyzer()
+    result=analyzer.sentiment_analysis("I love this product! It has exceeded my expectations.")
+    print(result)
 
 
 if __name__ == "__main__":
