@@ -16,17 +16,35 @@ class Chatbot:
         self.model = "openai/gpt-oss-20b"
 
         self.system_prompt = (
-            "You are a helpful AI assistant. "
-            "Provide accurate, clear and useful answers."
+            "You are an expert AI engineering mentor. "
+            "Teach concepts with practical examples. "
+            "Explain technical topics clearly and accurately."
         )
+
+        self.conversation_history = []
 
     def get_response(self, user_message):
+
+        self.conversation_history.append({
+            "role": "user",
+            "content": user_message
+        })
+
+        messages = [
+            {"role": "system", "content": self.system_prompt},
+            *self.conversation_history
+        ]
+
         response = self.client.chat.completions.create(
             model=self.model,
-            messages=[
-                {"role": "system", "content": self.system_prompt},
-                {"role": "user", "content": user_message}
-            ]
+            messages=messages
         )
 
-        return response.choices[0].message.content
+        assistant_message = response.choices[0].message.content
+
+        self.conversation_history.append({
+            "role": "assistant",
+            "content": assistant_message
+        })
+
+        return assistant_message
